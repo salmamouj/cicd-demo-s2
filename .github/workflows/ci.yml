@@ -64,6 +64,19 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Nettoyer
+      - name: Publier l'image testée dans GHCR
+        if: github.event_name == 'push'
+        shell: bash
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}:$GITHUB_SHA"
+          printf '%s' "$GHCR_TOKEN" |
+            docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker tag cicd-demo-s2:ci "$image"
+          docker push "$image"
+          printf 'Image publiée : %s\n' "$image"
+
+      - name: Nettoyer le conteneur de test
         if: always()
         run: docker rm -f cicd-demo-s2-ci || true
