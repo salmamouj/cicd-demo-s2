@@ -52,19 +52,6 @@ jobs:
           node -e 'const r = JSON.parse(require("node:fs").readFileSync(0, "utf8")); console.log(r); if (r.prixTTC !== 120) process.exit(1);'
 
       - name: Publier l'image testée dans GHCR
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        shell: bash
-        run: |
-          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}"
-          echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          docker tag cicd-demo-s2:ci "$IMAGE:$GITHUB_SHA"
-          docker tag cicd-demo-s2:ci "$IMAGE:latest"
-          docker push "$IMAGE:$GITHUB_SHA"
-          docker push "$IMAGE:latest"
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Publier l'image testée dans GHCR
         if: github.event_name == 'push'
         shell: bash
         env:
